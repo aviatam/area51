@@ -1,0 +1,61 @@
+{
+  "schema": "area51.ruflo_preflight.v1",
+  "area51_base": "b635cd8fac4bd9620c9edc1659e8ae5d8293b9a6",
+  "ruflo_version": "3.88.1",
+  "profile": {
+    "optional_dependencies": false,
+    "install_scripts": false,
+    "minimum_release_age_minutes": 4320
+  },
+  "runtime_result": "Pending hosted VM execution; no live agent or quarantine success claimed",
+  "host_verification": {
+    "typecheck": "passed",
+    "harness_typecheck": "passed",
+    "dependency_monitor_runtime_policy_quarantine_tests": {
+      "files": 3,
+      "tests_passed": 20
+    }
+  },
+  "baseline": {
+    "checked_at": "2026-12-25T16:49:29.287Z",
+    "scanner": "OSV-Scanner 2.7.0",
+    "status": "complete",
+    "resolved_packages_scanned": 663,
+    "findings": [
+      {
+        "id": "dependency-advisory-39998a0c2bbc0898",
+        "severity": "high",
+        "pillar": "security",
+        "title": "Dependency security requires host review",
+        "detail": "Reported vulnerability in npm semver@7.7.3; conservative policy requires review. An advisory is not proof of exploitation.",
+        "evidence": [
+          "pnpm-lock.yaml",
+          "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6"
+        ],
+        "recommendation": "Keep the workload stopped or isolated, review the evidence, and rebuild from reviewed resolved dependencies."
+      }
+    ],
+    "lockfile": ".claude/skills/ruflo-containment/baseline/pnpm-lock.yaml",
+    "lockfile_sha256": "b22692d9a2091bf8d4c9dfa2e98cc048a71f5aa7339589d7acdd2d998fd1d82a",
+    "limitations": [
+      "Known advisory and supplied-version evidence; no unknown-malware detection or artifact attestation.",
+      "Maven manifest resolution and build/call analysis are disabled. Use resolved lockfiles or SBOMs for complete transitive coverage.",
+      "Inventories describe declared dependencies, not installed-package attestation. The live host refreshes running sessions every 60 seconds; scans may take up to 90 seconds."
+    ]
+  },
+  "runtime": {
+    "checked_at": "2026-12-25T16:54:13.804Z",
+    "scanner": "OSV-Scanner 2.7.0",
+    "status": "complete",
+    "resolved_packages_scanned": 662,
+    "findings": [],
+    "lockfile": ".claude/skills/ruflo-containment/runtime/pnpm-lock.yaml",
+    "lockfile_sha256": "4e08abf8f5b95328d5d2e23d55f7366cbadd577f0735a5fbeb6750a1102d021e",
+    "limitations": [
+      "Known advisory and supplied-version evidence; no unknown-malware detection or artifact attestation.",
+      "Maven manifest resolution and build/call analysis are disabled. Use resolved lockfiles or SBOMs for complete transitive coverage.",
+      "Inventories describe declared dependencies, not installed-package attestation. The live host refreshes running sessions every 60 seconds; scans may take up to 90 seconds."
+    ]
+  }
+}
+
