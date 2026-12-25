@@ -1,0 +1,8 @@
+{
+  "name": "area51-ruflo-probe",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ruflo": "3.88.1"
+  }
+}
