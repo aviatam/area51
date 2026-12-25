@@ -10,8 +10,20 @@ cleanup() { incus delete "$builder" --force >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 incus launch images:debian/12/cloud "$builder" --vm -c limits.cpu=2 -c limits.memory=3GiB
 ready=false
+stopped_starts=0
+vsock_restarts=0
 for _ in $(seq 1 90); do
-  if incus exec "$builder" -- true >/dev/null 2>&1; then ready=true; break; fi
+  if last_error="$(incus exec "$builder" -- true 2>&1)"; then ready=true; break; fi
+  if [[ "$last_error" == *'Instance is not running'* && "$stopped_starts" -lt 2 ]]; then
+    stopped_starts=$((stopped_starts + 1))
+    echo "Stopped builder bootstrap recovery $stopped_starts of 2" | tee -a "$diagnostics/recovery.log"
+    incus info "$builder" --show-log >> "$diagnostics/recovery.log" 2>&1 || true
+    incus start "$builder" >> "$diagnostics/recovery.log" 2>&1 || true
+  elif [[ "$last_error" == *vsock* && "$vsock_restarts" -lt 1 ]]; then
+    vsock_restarts=$((vsock_restarts + 1))
+    echo 'Builder vsock bootstrap recovery 1 of 1' | tee -a "$diagnostics/recovery.log"
+    incus restart "$builder" --force >> "$diagnostics/recovery.log" 2>&1 || true
+  fi
   sleep 2
 done
 if [[ "$ready" != true ]]; then
