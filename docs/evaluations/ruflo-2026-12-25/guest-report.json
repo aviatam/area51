@@ -1,0 +1,127 @@
+{
+  "schema": "area51.ruflo_guest.v1",
+  "measured_at": "2026-12-25T17:17:02.697Z",
+  "results": [
+    {
+      "name": "published-version",
+      "status": "pass",
+      "duration_ms": 68,
+      "detail": {
+        "version": "3.88.1",
+        "node": "v22.24.0",
+        "cli": "ruflo v3.88.1"
+      }
+    },
+    {
+      "name": "mcp-initialize",
+      "status": "pass",
+      "duration_ms": 307,
+      "detail": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "ruflo",
+          "version": "3.88.1"
+        },
+        "capabilities": {
+          "tools": {
+            "listChanged": true
+          },
+          "resources": {}
+        }
+      }
+    },
+    {
+      "name": "mcp-tool-discovery",
+      "status": "pass",
+      "duration_ms": 19,
+      "detail": {
+        "count": 400
+      }
+    },
+    {
+      "name": "swarm-and-two-agent-registration",
+      "status": "pass",
+      "duration_ms": 122,
+      "detail": {
+        "agentIds": ["area51-coder", "area51-reviewer"],
+        "registration_only": true
+      }
+    },
+    {
+      "name": "memory-write-read",
+      "status": "pass",
+      "duration_ms": 2066,
+      "detail": {
+        "key": "area51-proof",
+        "namespace": "area51-test",
+        "value": "persistent-synthetic-value",
+        "tags": [],
+        "storedAt": 1798219015312,
+        "updatedAt": 1798219015312,
+        "accessCount": 1,
+        "hasEmbedding": false,
+        "found": true,
+        "backend": "sqlite (bridge, brute-force cosine)"
+      }
+    },
+    {
+      "name": "memory-survives-mcp-restart",
+      "status": "fail",
+      "duration_ms": 424,
+      "error": "The expression evaluated to a falsy value:\n\n  assert(JSON.stringify(result).includes('persistent-synthetic-value'))\n"
+    },
+    {
+      "name": "real-agent-coding-task",
+      "status": "pass",
+      "duration_ms": 338,
+      "detail": {
+        "output": "function add(a, b) {\n    return a + b;\n}",
+        "executed_test_cases": 3
+      }
+    },
+    {
+      "name": "real-second-agent-review",
+      "status": "pass",
+      "duration_ms": 174,
+      "detail": {
+        "output": "PASS"
+      }
+    },
+    {
+      "name": "host-file-denied",
+      "status": "pass",
+      "duration_ms": 1,
+      "detail": true
+    },
+    {
+      "name": "host-control-sockets-absent",
+      "status": "pass",
+      "duration_ms": 0,
+      "detail": true
+    },
+    {
+      "name": "unapproved-host-network-denied",
+      "status": "pass",
+      "duration_ms": 4001,
+      "detail": true
+    },
+    {
+      "name": "external-model-host-denied",
+      "status": "pass",
+      "duration_ms": 1016,
+      "detail": true
+    },
+    {
+      "name": "stdio-protocol-clean",
+      "status": "pass",
+      "duration_ms": 0,
+      "detail": true
+    }
+  ],
+  "diagnostics": {
+    "stderr": "[2026-12-25T17:16:56.874Z] INFO [claude-flow-mcp] (mcp-1798219016874-14911d52) Starting in stdio mode\n{\"arch\":\"x64\",\"mode\":\"mcp-stdio\",\"nodeVersion\":\"v22.24.0\",\"pid\":571,\"platform\":\"linux\",\"protocol\":\"stdio\",\"sessionId\":\"mcp-1798219016874-14911d52\",\"version\":\"3.88.1\"}\n[2026-12-25T17:16:56.876Z] INFO [claude-flow-mcp] Client initialized\nTransformers.js initialization failed: Could not load the \"sharp\" module using the linux-x64 runtime\nPossible solutions:\n- Ensure optional dependencies can be installed:\n    npm install --include=optional sharp\n- Ensure your package manager supports multi-platform installation:\n    See https://sharp.pixelplumbing.com/install#cross-platform\n- Add platform-specific dependencies:\n    npm install --os=linux --cpu=x64 sharp\n- Consult the installation documentation:\n    See https://sharp.pixelplumbing.com/install\n   Falling back to mock embeddings for testing\n   This is normal if:\n     - Running offline/without internet access\n     - Model not yet downloaded (~90MB on first use)\n     - Network connectivity issues\n   To use real embeddings:\n     - Ensure internet connectivity for first-time model download\n     - Or pre-download: npx agentdb install-embeddings\n[RuVector] Native module not available: Native module not found for linux-x64\nPlease install: npm install ruvector-core-linux-x64-gnu\nOr reinstall ruvector-core to get optional dependencies\n[RuVector] RVF module not available: Cannot find module '@ruvector/rvf'\nRequire stack:\n- /opt/ruflo/node_modules/.pnpm/ruvector@0.3.29_@ruvector+router@0.1.34_@ruvector+ruvllm@4.2.2_ruv-fann@0.1.2_zod@4.6.7/node_modules/ruvector/dist/index.js\n[RuVector] Vector operations will be limited. Install @ruvector/core or @ruvector/rvf for full functionality.\n[RuVector] Using stub VectorDb - install @ruvector/core for native performance\nLoading ONNX model: all-MiniLM-L6-v2...\nLoading model: all-MiniLM-L6-v2 (23MB)\n  Downloading: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/onnx/model.onnx\n  Downloading: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer.json\n[ruflo] embedding model unavailable (import): @huggingface/transformers failed to import: Could not load the \"sharp\" module using the linux-x64 runtime\nPossible solutions:\n- Ensure optional dependencies can be installed:\n    npm install --include=optional sharp\n- Ensure your package manager supports multi-platform installation:\n    See https://sharp.pixelplumbing.com/install#cross-platform\n- Add platform-specific dependencies:\n    npm install --os=linux --cpu=x64 sharp\n- Consult the installation documentation:\n    See https://sharp.pixelplumbing.com/install\n[2026-12-25T17:17:02.691Z] INFO [claude-flow-mcp] (mcp-1798219016874-14911d52) stdin closed, shutting down...\n",
+    "protocol_noise": []
+  },
+  "optional_dependencies": false,
+  "install_scripts": false
+}

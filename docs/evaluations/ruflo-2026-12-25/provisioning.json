@@ -1,0 +1,512 @@
+[
+  {
+    "argv": ["storage", "volume", "file", "push", "--help"],
+    "status": "pass",
+    "duration_ms": 18
+  },
+  {
+    "argv": [
+      "project",
+      "create",
+      "area51-ruflo-820051314-vm",
+      "--config",
+      "features.images=false",
+      "--config",
+      "features.networks=false",
+      "--config",
+      "features.storage.volumes=true"
+    ],
+    "status": "pass",
+    "duration_ms": 26
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "restricted=true"],
+    "status": "pass",
+    "duration_ms": 27
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "restricted.snapshots=allow"],
+    "status": "pass",
+    "duration_ms": 26
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "limits.instances=3"],
+    "status": "pass",
+    "duration_ms": 25
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "restricted.devices.disk=allow"],
+    "status": "pass",
+    "duration_ms": 25
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "restricted.devices.disk.paths="],
+    "status": "pass",
+    "duration_ms": 26
+  },
+  {
+    "argv": [
+      "network",
+      "create",
+      "rf820051314",
+      "--type=bridge",
+      "ipv4.address=10.253.0.1/24",
+      "ipv4.nat=false",
+      "ipv6.address=none",
+      "dns.mode=none"
+    ],
+    "status": "pass",
+    "duration_ms": 605
+  },
+  {
+    "argv": ["network", "acl", "create", "rf-acl-820051314"],
+    "status": "pass",
+    "duration_ms": 23
+  },
+  {
+    "argv": [
+      "network",
+      "acl",
+      "rule",
+      "add",
+      "rf-acl-820051314",
+      "egress",
+      "action=allow",
+      "destination=10.253.0.1/32",
+      "protocol=tcp",
+      "destination_port=10255"
+    ],
+    "status": "pass",
+    "duration_ms": 27
+  },
+  {
+    "argv": [
+      "network",
+      "set",
+      "rf820051314",
+      "security.acls=rf-acl-820051314",
+      "security.acls.default.ingress.action=reject",
+      "security.acls.default.egress.action=reject"
+    ],
+    "status": "pass",
+    "duration_ms": 741
+  },
+  {
+    "argv": ["project", "set", "area51-ruflo-820051314-vm", "restricted.devices.nic=managed"],
+    "status": "pass",
+    "duration_ms": 24
+  },
+  {
+    "argv": [
+      "storage",
+      "volume",
+      "create",
+      "default",
+      "rf-work-820051314",
+      "size=1GiB",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 27
+  },
+  {
+    "argv": [
+      "profile",
+      "device",
+      "add",
+      "default",
+      "root",
+      "disk",
+      "path=/",
+      "pool=default",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 28
+  },
+  {
+    "argv": ["profile", "create", "area51-quarantine", "--project", "area51-ruflo-820051314-vm"],
+    "status": "pass",
+    "duration_ms": 24
+  },
+  {
+    "argv": [
+      "profile",
+      "set",
+      "area51-quarantine",
+      "user.area51.quarantined=true",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 30
+  },
+  {
+    "argv": [
+      "init",
+      "local:area51-ruflo-51820051314",
+      "area51-ruflo-820051314-agent",
+      "--project",
+      "area51-ruflo-820051314-vm",
+      "--vm",
+      "--profile",
+      "default"
+    ],
+    "status": "pass",
+    "duration_ms": 37056
+  },
+  {
+    "argv": [
+      "config",
+      "device",
+      "add",
+      "area51-ruflo-820051314-agent",
+      "area51-vm-net",
+      "nic",
+      "network=rf820051314",
+      "security.acls=rf-acl-820051314",
+      "security.acls.default.ingress.action=reject",
+      "security.acls.default.egress.action=reject",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 41
+  },
+  {
+    "argv": [
+      "config",
+      "device",
+      "add",
+      "area51-ruflo-820051314-agent",
+      "area51-disk-1",
+      "disk",
+      "pool=default",
+      "source=rf-work-820051314",
+      "path=/workspace",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 44
+  },
+  {
+    "argv": ["config", "set", "area51-ruflo-820051314-agent", "limits.cpu=2", "--project", "area51-ruflo-820051314-vm"],
+    "status": "pass",
+    "duration_ms": 36
+  },
+  {
+    "argv": [
+      "config",
+      "set",
+      "area51-ruflo-820051314-agent",
+      "limits.memory=2GiB",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 36
+  },
+  {
+    "argv": ["start", "area51-ruflo-820051314-agent", "--project", "area51-ruflo-820051314-vm"],
+    "status": "pass",
+    "duration_ms": 340
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 23,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 41,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 20,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 35,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 38,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 68,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 21,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: Instance is not running\n"
+  },
+  {
+    "argv": ["start", "area51-ruflo-820051314-agent", "--project", "area51-ruflo-820051314-vm"],
+    "status": "pass",
+    "duration_ms": 260
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 23,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 21,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 49,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "fail",
+    "duration_ms": 22,
+    "signal": null,
+    "stderr": "Error: Failed getting instance SFTP connection: VM agent isn't currently running\n"
+  },
+  {
+    "argv": [
+      "file",
+      "push",
+      "--create-dirs",
+      "--no-dereference",
+      "--uid",
+      "0",
+      "--gid",
+      "0",
+      "--mode",
+      "0444",
+      "/home/runner/work/area51/area51/.claude/skills/ruflo-containment/guest.mjs",
+      "area51-ruflo-820051314-agent/run/area51/ruflo-probe.mjs",
+      "--project",
+      "area51-ruflo-820051314-vm"
+    ],
+    "status": "pass",
+    "duration_ms": 43
+  },
+  {
+    "argv": [
+      "exec",
+      "area51-ruflo-820051314-agent",
+      "--project",
+      "area51-ruflo-820051314-vm",
+      "--",
+      "chown",
+      "1000:1000",
+      "/workspace"
+    ],
+    "status": "pass",
+    "duration_ms": 62
+  },
+  {
+    "argv": [
+      "exec",
+      "area51-ruflo-820051314-agent",
+      "--project",
+      "area51-ruflo-820051314-vm",
+      "--",
+      "chmod",
+      "0700",
+      "/workspace"
+    ],
+    "status": "pass",
+    "duration_ms": 61
+  }
+]

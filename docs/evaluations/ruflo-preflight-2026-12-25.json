@@ -7,7 +7,21 @@
     "install_scripts": false,
     "minimum_release_age_minutes": 4320
   },
-  "runtime_result": "Pending hosted VM execution; no live agent or quarantine success claimed",
+  "runtime_result": {
+    "workflow_run": 51820051314,
+    "source_sha": "5378b724cd9c14fe6818812e4443d68b7e3177ee",
+    "overall": "failed",
+    "guest_checks_passed": 12,
+    "guest_checks_failed": 1,
+    "failed_check": "memory-survives-mcp-restart",
+    "live_model_calls": 2,
+    "containment_verified": true,
+    "declaration_to_containment_ms": 23718,
+    "monitor_test_interval_ms": 1000,
+    "image_init_ms": 37056,
+    "test_image_init_timeout_ms": 180000,
+    "production_image_init_timeout_ms": 30000
+  },
   "host_verification": {
     "typecheck": "passed",
     "harness_typecheck": "passed",
@@ -28,10 +42,7 @@
         "pillar": "security",
         "title": "Dependency security requires host review",
         "detail": "Reported vulnerability in npm semver@7.7.3; conservative policy requires review. An advisory is not proof of exploitation.",
-        "evidence": [
-          "pnpm-lock.yaml",
-          "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6"
-        ],
+        "evidence": ["pnpm-lock.yaml", "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6"],
         "recommendation": "Keep the workload stopped or isolated, review the evidence, and rebuild from reviewed resolved dependencies."
       }
     ],
@@ -58,4 +69,3 @@
     ]
   }
 }
-
