@@ -4,6 +4,8 @@ skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 image="${AREA51_RUFLO_IMAGE:?Set a disposable image alias}"
 builder="area51-ruflo-builder-${GITHUB_RUN_ID:-$$}"
 [[ "$image" =~ ^[a-zA-Z0-9-]+$ ]]
+diagnostics="$PWD/.area51/diagnostics/ruflo/build"
+mkdir -p "$diagnostics"
 cleanup() { incus delete "$builder" --force >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 incus launch images:debian/12/cloud "$builder" --vm -c limits.cpu=2 -c limits.memory=3GiB
@@ -12,7 +14,15 @@ for _ in $(seq 1 90); do
   if incus exec "$builder" -- true >/dev/null 2>&1; then ready=true; break; fi
   sleep 2
 done
-test "$ready" = true
+if [[ "$ready" != true ]]; then
+  incus info "$builder" --show-log > "$diagnostics/instance.log" 2>&1 || true
+  incus console "$builder" --show-log > "$diagnostics/console.log" 2>&1 || true
+  incus config show "$builder" --expanded > "$diagnostics/config.yaml" 2>&1 || true
+  incus exec "$builder" -- true > "$diagnostics/exec-error.log" 2>&1 || true
+  cat "$diagnostics/instance.log" "$diagnostics/console.log" "$diagnostics/exec-error.log"
+  echo 'Image builder guest agent did not become ready; Ruflo was not started.' >&2
+  exit 1
+fi
 incus exec "$builder" -- bash -lc '
   set -euo pipefail
   export DEBIAN_FRONTEND=noninteractive
