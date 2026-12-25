@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanAgentGate } from '../../../src/agent-gate.js';
-import { applyIncusRuntimePlan, spawnIncusExec } from '../../../src/incus-adapter.js';
+import { applyIncusRuntimePlan, spawnIncusExec, incusCommandTimeoutMs } from '../../../src/incus-adapter.js';
 import { buildIncusRuntimePlan } from '../../../src/incus-runtime.js';
 import { enforceIncusRuntimeDecision } from '../../../src/incus-quarantine-policy.js';
 import { selectLiveRuntimePolicy } from '../../../src/live-runtime-policy.js';
@@ -59,6 +59,8 @@ try {
   fs.mkdirSync(baselineRoot);
   for (const file of ['package.json', 'pnpm-lock.yaml'])
     fs.copyFileSync(path.join(skill, 'baseline', file), path.join(baselineRoot, file));
+  for (const file of ['AGENTS.md', 'security-policy.md'])
+    fs.copyFileSync(path.join(group, file), path.join(baselineRoot, file));
   const baseline = await scanAgentGate({
     groupDir: baselineRoot,
     requiredSecrets: [],
@@ -116,7 +118,39 @@ try {
     },
     vmFiles: [{ source: path.join(skill, 'guest.mjs'), path: '/run/area51/ruflo-probe.mjs', readonly: true }],
   });
-  applyIncusRuntimePlan(plan);
+  // Record provisioning separately from the security controls. The stock host
+  // gives image extraction only 30s; this disposable probe permits 180s for init.
+  const provisioning: Array<Record<string, unknown>> = [];
+  report.image_init_timeout_ms = 180000;
+  try {
+    applyIncusRuntimePlan(plan, {
+      executor: (argv) => {
+        const started = Date.now();
+        try {
+          const output = execFileSync('incus', argv, {
+            encoding: 'utf8',
+            timeout: argv[0] === 'init' ? 180000 : incusCommandTimeoutMs(argv),
+            stdio: ['ignore', 'pipe', 'pipe'],
+          });
+          provisioning.push({ argv, status: 'pass', duration_ms: Date.now() - started });
+          return output;
+        } catch (error) {
+          const failure = error as Error & { stderr?: unknown; code?: unknown; signal?: unknown };
+          provisioning.push({
+            argv,
+            status: 'fail',
+            duration_ms: Date.now() - started,
+            code: failure.code,
+            signal: failure.signal,
+            stderr: String(failure.stderr ?? '').slice(-3000),
+          });
+          throw error;
+        }
+      },
+    });
+  } finally {
+    save('provisioning.json', provisioning);
+  }
   report.plan = { project: plan.project, instance: plan.instance };
   const installed = incus([
     'exec',
@@ -305,6 +339,18 @@ try {
 } catch (error) {
   report.status = 'failed';
   report.error = error instanceof Error ? error.message : String(error);
+  const causes: Array<Record<string, unknown>> = [];
+  for (let current: unknown = error; current instanceof Error && causes.length < 4; current = current.cause) {
+    const item = current as Error & { stderr?: unknown; code?: unknown; signal?: unknown };
+    const redact = (value: unknown) => {
+      let text = String(value ?? '').slice(-4000);
+      const secret = process.env.GROQ_API_KEY;
+      if (secret) text = text.replaceAll(secret, '[redacted]');
+      return text;
+    };
+    causes.push({ message: redact(item.message), stderr: redact(item.stderr), code: item.code, signal: item.signal });
+  }
+  report.error_causes = causes;
   process.exitCode = 1;
 } finally {
   stopMonitor?.();
